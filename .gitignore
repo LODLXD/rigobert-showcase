@@ -33,3 +33,6 @@ test/ui/out/
 
 # OS
 .DS_Store
+
+# Python bytecode (web UI mock server)
+__pycache__/
