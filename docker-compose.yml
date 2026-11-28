@@ -1,0 +1,23 @@
+services:
+  # Web-UI lokal ansehen/klicken, ohne ESP32-Hardware. http://localhost:8090
+  # Token-Dialog ausprobieren: MOCK_API_TOKEN=geheim docker compose up webui-preview
+  webui-preview:
+    build:
+      context: .
+      dockerfile: docker/webui-preview/Dockerfile
+    environment:
+      - MOCK_API_TOKEN=${MOCK_API_TOKEN:-}
+    ports:
+      - "8090:8080"
+
+  # Firmware im offiziellen ESP-IDF-Image bauen, ohne lokale SDK-Installation.
+  # IDF_VERSION anpassen, falls eine andere Version als installiert genutzt werden soll.
+  # Exakt auf die Version gepinnt, mit der auf echter Hardware erfolgreich
+  # geflasht/gebootet wurde (siehe dependencies.lock) - eine andere Version
+  # hier wuerde dependencies.lock bei jedem Docker-Build wieder umschreiben.
+  build:
+    image: espressif/idf:${IDF_VERSION:-v6.0.2}
+    working_dir: /project
+    volumes:
+      - .:/project
+    command: idf.py build

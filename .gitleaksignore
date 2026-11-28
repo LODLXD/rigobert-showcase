@@ -1,0 +1,2 @@
+# ESP-IDF default OpenThread dataset in a test fixture (public default value, not a secret)
+f20de3d077f27f487ac084db4ffbd805f27ac4fe:test/fixtures/sdkconfig-1.x:generic-api-key:1587

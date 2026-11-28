@@ -1,0 +1,38 @@
+# ESP-IDF build output and local configuration (contains Wi-Fi credentials)
+build/
+build_qemu/
+managed_components/
+sdkconfig
+sdkconfig.old
+sdkconfig.vor-2.0
+
+# Local editor settings (copy .vscode/settings.example.json)
+.vscode/settings.json
+
+# Host test binaries
+test/test_sun
+test/test_control
+test/test_settings
+test/test_motion
+test/test_debounce
+test/test_rlog
+test/test_led_pattern
+test/*.dSYM/
+test/ui/out/
+
+# Secrets, keys and local data
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.bin
+*.log
+
+# OS
+.DS_Store
+
+# Python bytecode (web UI mock server)
+__pycache__/

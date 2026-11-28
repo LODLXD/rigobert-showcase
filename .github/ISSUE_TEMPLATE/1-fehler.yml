@@ -1,0 +1,74 @@
+name: Fehler melden
+description: Rigobert macht etwas anderes, als es soll.
+labels: ['bug']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke fürs Melden. Bitte keine WLAN-Namen, Passwörter, Tokens oder genauen
+        Standorte posten, nur Testdaten. **Sicherheitslücken bitte nicht hier**, sondern
+        vertraulich wie in SECURITY.md beschrieben.
+
+  - type: textarea
+    id: was
+    attributes:
+      label: Was ist passiert?
+      description: Kurz und konkret. Fehlercode (E1 bis E4) oder Meldungen aus dem seriellen Monitor gern als Text einfügen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: erwartet
+    attributes:
+      label: Was hast du erwartet?
+    validations:
+      required: true
+
+  - type: textarea
+    id: schritte
+    attributes:
+      label: Wie lässt sich das nachstellen?
+      placeholder: z. B. Handbetrieb, Auf drücken, Klappe bleibt nach 2 s stehen …
+    validations:
+      required: true
+
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Bereich
+      options:
+        - Motor und Endschalter
+        - Zeitplan
+        - Weboberfläche
+        - WLAN
+        - Bauen und Flashen
+        - Sonstiges
+
+  - type: input
+    id: version
+    attributes:
+      label: Firmware-Version
+      description: Steht in der Weboberfläche unten links.
+      placeholder: z. B. 2.2.1
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware
+      placeholder: z. B. ESP32 DevKit, A4988, NEMA 17
+
+  - type: textarea
+    id: protokoll
+    attributes:
+      label: Diagnose-Protokoll
+      description: Optional. CSV-Export aus „Diagnose & Protokoll“, gern nur die relevanten Zeilen.
+
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Kurz geprüft
+      options:
+        - label: Ich habe nach einem bestehenden Issue zum selben Fehler gesucht.
+          required: true
+        - label: Das ist keine Sicherheitslücke (sonst bitte vertraulich melden).
+          required: true

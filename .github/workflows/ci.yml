@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  TZ: Europe/Berlin
+
+jobs:
+  host-tests:
+    name: Logic tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: make -C test
+
+  firmware:
+    name: Firmware build (ESP-IDF v6.0.2)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # Same image as docker-compose.yml, pinned to the version that was
+      # built and flashed on real hardware (see dependencies.lock).
+      - name: idf.py build
+        run: |
+          docker run --rm -v "$PWD":/project -w /project espressif/idf:v6.0.2 \
+            bash -lc "idf.py set-target esp32 && idf.py build"
+
+  firmware-update:
+    name: Firmware update with old sdkconfig
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      # Simulates an update from 1.x: an existing sdkconfig with Wi-Fi settings.
+      - name: Build with sdkconfig from firmware 1.x
+        run: |
+          cp test/fixtures/sdkconfig-1.x sdkconfig
+          docker run --rm -v "$PWD":/project -w /project espressif/idf:v6.0.2 \
+            bash -lc "idf.py build" | tee build.log
+      - name: sdkconfig migrated, Wi-Fi settings kept
+        run: |
+          grep -q "Rigobert 2.0: sdkconfig auf die neue Partitionstabelle" build.log
+          grep -qx 'CONFIG_PARTITION_TABLE_CUSTOM=y' sdkconfig
+          grep -qx 'CONFIG_HUEHNERKLAPPE_WIFI_SSID="TestNetz"' sdkconfig
+          grep -qx 'CONFIG_HUEHNERKLAPPE_WIFI_PASSWORD="nur-ein-testwert"' sdkconfig
+          test -f sdkconfig.vor-2.0
+
+  webui:
+    name: Web UI (Chrome)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: bash test/ui/run_ui_test.sh
+
+  emulator:
+    name: Emulator tests (QEMU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - run: bash test/qemu/run_qemu_tests.sh
