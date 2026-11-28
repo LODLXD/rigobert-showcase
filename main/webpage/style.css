@@ -1,0 +1,930 @@
+:root {
+  --bg: #f7f1e6;
+  --surface: #fffdf8;
+  --surface-2: #f1e8d8;
+  --border: #e6dac2;
+  --text: #3a2e22;
+  --muted: #8a7b68;
+  --wood: #c98a4f;
+  --wood-dark: #96602f;
+  --sky-top: #bfe1f5;
+  --sky-bottom: #f4ecd9;
+  --grass: #8fae6b;
+  --accent: #c96f34;
+  --accent-soft: #f0dcc4;
+  --accent-open: #d9a441;
+  --accent-close: #7a93a8;
+  --accent-stop: #c1443c;
+  --hen-body: #f0c34d;
+  --hen-comb: #c1443c;
+  --led-off: #6b5f4f;
+  --led-on: #48b56c;
+  --roof-red: #e0503a;
+  --roof-outline: #3a2e22;
+  --wall-flat: #e2b072;
+  --wall-flat-dark: #c98a4f;
+  --sky-flat: #cfe8f6;
+  --grass-flat: #86ac5d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding: 24px 12px;
+}
+
+.wrap {
+  width: min(94vw, 440px);
+  padding: 22px;
+  background: var(--surface);
+  border-radius: 22px;
+  border: 1px solid var(--border);
+  box-shadow: 0 20px 45px rgba(58,46,34,0.12);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+}
+
+.top h1 {
+  font-size: 1.2rem;
+  margin: 0;
+  font-weight: 700;
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pill {
+  font-size: 0.72rem;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--muted);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+/* Gruen, solange die Klappe bereit ist (idle, keine Stoerung) - signalisiert
+   auf einen Blick "alles funktioniert" */
+.pill.ready {
+  background: #e3f3e6;
+  color: #2f7a45;
+  border-color: #bce2c4;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.08s ease;
+}
+.icon-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.icon-btn:active { transform: translateY(1px); }
+.icon-btn[aria-expanded="true"] {
+  background: var(--accent);
+  color: #fffdf8;
+  border-color: var(--accent);
+}
+
+
+/* --- Hühnerstall-Szene + Steuerung, nebeneinander --- */
+.coop {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+}
+
+.coop-visual {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom) 75%);
+}
+
+/* Oberer Abschluss der Wand (schlichte Holzleiste, kein aufgesetztes Dach) */
+.coop-roof {
+  height: 16px;
+  background: linear-gradient(90deg, var(--wood-dark), var(--accent));
+}
+
+.coop-wall {
+  position: relative;
+  height: 180px;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0,0,0,0.06) 0px, rgba(0,0,0,0.06) 2px,
+      transparent 2px, transparent 26px
+    ),
+    linear-gradient(180deg, #dba86a, #c98a4f);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding-left: 36px;
+}
+
+.ground {
+  height: 20px;
+  background: linear-gradient(180deg, var(--grass), #5f7c47);
+}
+
+/* Rahmen der Klappenöffnung */
+.frame {
+  position: relative;
+  width: 120px;
+  height: 140px;
+  margin-bottom: 12px;
+  border: 4px solid var(--wood-dark);
+  border-radius: 6px;
+  background: #2c2016;
+  overflow: hidden;
+}
+
+.rail {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 6px;
+  background: var(--wood-dark);
+}
+.rail-left { left: -6px; }
+.rail-right { right: -6px; }
+
+/* Kleine LEDs links neben dem Klappen-Rahmen (mit klarem Abstand zur
+   Holzschiene, nicht mehr ueberlappend), zeigen den jeweiligen Endschalter -
+   oben=offen, unten=geschlossen. Flaches zweifarbiges Design (dunkler Ring +
+   Punkt) statt Farbverlauf, damit es bei der kleinen Groesse klar bleibt. */
+.switch-led {
+  position: absolute;
+  left: 9px;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #2c2016;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  z-index: 4;
+}
+.switch-led::after {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 999px;
+  background: var(--led-off);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+.switch-led.active::after {
+  background: var(--led-on);
+  box-shadow: 0 0 5px 2px rgba(72,181,108,0.65);
+}
+/* Beide von unten verankert (wie .frame und .arrow-track selbst), damit sie
+   bei jeder Wandhoehe exakt auf Hoehe des Rahmens bleiben statt sich vom
+   Tor zu loesen */
+.switch-led-open   { bottom: 137px; }
+.switch-led-closed { bottom: 18px; }
+
+.opening {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+}
+
+/* Die Klappe selbst: schiebt sich nach OBEN zum Öffnen.
+   Langsame Fahrt (passend zur echten, gedrosselten Motorgeschwindigkeit) */
+.door {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: linear-gradient(180deg, var(--wood), var(--wood-dark));
+  border-top: 3px solid #6b4423;
+  box-shadow: inset 0 0 0 2px rgba(0,0,0,0.15);
+  transition: transform 3s cubic-bezier(.45,0,.2,1);
+  transform: translateY(0%);
+  z-index: 3;
+}
+
+.door-plank {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2px;
+  background: rgba(0,0,0,0.2);
+}
+.door-plank:nth-child(1) { top: 30%; }
+.door-plank:nth-child(2) { top: 55%; }
+.door-plank:nth-child(3) { top: 80%; }
+
+.door-handle {
+  position: absolute;
+  left: 50%;
+  bottom: 14px;
+  width: 13px;
+  height: 13px;
+  border-radius: 999px;
+  background: #f0c34d;
+  transform: translateX(-50%);
+  box-shadow: 0 0 0 2px rgba(0,0,0,0.2);
+}
+
+/* Tuer faehrt einmal langsam zur Zielposition - auch waehrend "opening"/
+   "closing" wird bereits das Ziel gesetzt, kein Hin-und-Her-Indikator */
+.frame.state-closed .door {
+  transform: translateY(0%);
+}
+
+.frame.state-open .door {
+  transform: translateY(-100%);
+}
+
+/* --- Kleine Henne --- */
+.hen {
+  position: relative;
+  width: 42px;
+  height: 34px;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+
+.frame.state-open .hen {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.hen-body {
+  position: absolute;
+  bottom: 5px;
+  left: 5px;
+  width: 31px;
+  height: 22px;
+  background: var(--hen-body);
+  border-radius: 16px 16px 12px 12px;
+}
+
+.hen-head {
+  position: absolute;
+  top: 0;
+  left: 24px;
+  width: 15px;
+  height: 13px;
+  background: var(--hen-body);
+  border-radius: 999px;
+}
+
+.hen-beak {
+  position: absolute;
+  top: 5px;
+  left: 38px;
+  width: 7px;
+  height: 6px;
+  background: #e8763a;
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+}
+
+.hen-comb {
+  position: absolute;
+  top: -4px;
+  left: 27px;
+  width: 8px;
+  height: 7px;
+  background: var(--hen-comb);
+  border-radius: 6px 6px 0 0;
+}
+
+.hen-wing {
+  position: absolute;
+  bottom: 8px;
+  left: 11px;
+  width: 15px;
+  height: 11px;
+  background: rgba(0,0,0,0.1);
+  border-radius: 10px;
+}
+
+.hen-leg {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 6px;
+  background: #e8763a;
+}
+.hen-leg-l { left: 14px; }
+.hen-leg-r { left: 23px; }
+
+/* --- Bewegungspfeil neben der Klappe --- */
+/* Am unteren statt oberen Rand der Wand verankert (wie der Rahmen selbst,
+   siehe .frame margin-bottom), damit er auch bei wachsender Wandhoehe
+   (Mobile-Vollhoehe) exakt auf Hoehe des Rahmens bleibt statt nach oben
+   wegzudriften. */
+.arrow-track {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  width: 24px;
+  height: 140px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.arrow-track.visible {
+  opacity: 1;
+}
+
+.arrow {
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 14px solid var(--accent-open);
+}
+
+.arrow-track.arrow-open .arrow {
+  border-bottom: 14px solid var(--accent-open);
+  border-top: none;
+  animation: arrow-move-up 2s ease-in-out infinite;
+}
+
+.arrow-track.arrow-close .arrow {
+  border-bottom: none;
+  border-top: 14px solid var(--accent-close);
+  animation: arrow-move-down 2s ease-in-out infinite;
+}
+
+@keyframes arrow-move-up {
+  0%   { transform: translateY(100px); opacity: 0.2; }
+  50%  { transform: translateY(35px); opacity: 1; }
+  100% { transform: translateY(-10px); opacity: 0; }
+}
+
+@keyframes arrow-move-down {
+  0%   { transform: translateY(-10px); opacity: 0; }
+  50%  { transform: translateY(35px); opacity: 1; }
+  100% { transform: translateY(100px); opacity: 0.2; }
+}
+
+/* --- Status-Übersicht --- */
+.status-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--surface-2);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+}
+
+.status-headline {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.status-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* --- Steuerung: senkrechter Cluster rechts neben dem Klappen-Bild.
+   Gleiche Formsprache wie die restlichen Buttons der App (abgerundetes
+   Rechteck, kein Kreis) - der Stop-Button hebt sich nur durch Farbe und
+   Höhe ab, nicht durch eine andere Form. --- */
+.control-cluster {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  width: 50px;
+}
+
+.btn {
+  border: none;
+  border-radius: 12px;
+  padding: 12px 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #fffdf8;
+  cursor: pointer;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled {
+  filter: grayscale(0.5) opacity(0.5);
+  cursor: default;
+}
+
+.ctrl-btn {
+  border: none;
+  border-radius: 12px;
+  cursor: pointer;
+  color: #fffdf8;
+  font-weight: 700;
+  line-height: 1;
+  transition: transform 0.08s ease, filter 0.15s ease;
+}
+.ctrl-btn:active { transform: translateY(1px); }
+.ctrl-btn:disabled {
+  filter: grayscale(0.5) opacity(0.5);
+  cursor: default;
+}
+
+.ctrl-btn-open,
+.ctrl-btn-close {
+  height: 38px;
+  font-size: 1.05rem;
+}
+.ctrl-btn-open  { background: var(--accent-open); color: #3a2e22; }
+.ctrl-btn-close { background: var(--accent-close); }
+
+/* Stop: gleiche Rechteck-Form wie die Pfeil-Buttons, nur groesser/roter -
+   immer klickbar, nie disabled wie die Pfeil-Buttons */
+.ctrl-btn-stop {
+  height: 60px;
+  background: var(--accent-stop);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+}
+
+/* --- Einstellungen (Zeitplan + Motor): per Zahnrad-Icon oben rechts
+   ein-/ausgeblendet, siehe .icon-btn --- */
+.settings-panel {
+  margin-bottom: 14px;
+  padding: 14px 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+
+.settings-group + .settings-group {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.settings-group h3 {
+  font-size: 0.85rem;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.switch-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.85rem;
+  padding: 10px 12px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.switch-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  min-width: 0;
+}
+
+.field-grid label.span-2 {
+  grid-column: 1 / -1;
+}
+
+.manual-location {
+  margin-top: 4px;
+}
+
+.manual-location summary {
+  cursor: pointer;
+  font-size: 0.75rem;
+  color: var(--muted);
+  padding: 4px 0;
+}
+
+.manual-location .field-grid {
+  margin-top: 8px;
+}
+
+.field-grid input {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.85rem;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field-grid input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field-grid input::placeholder {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
+.hint {
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.4;
+  margin: 10px 0 0;
+}
+
+.btn-save {
+  width: 100%;
+  margin-top: 12px;
+  background: var(--accent);
+}
+
+.save-feedback {
+  font-size: 0.78rem;
+  min-height: 1em;
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+/* --- Footer: Versionsverlauf unten links + powered-by --- */
+.app-footer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.version-history summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--muted);
+}
+.version-history summary::-webkit-details-marker { display: none; }
+
+.version-history[open] summary {
+  margin-bottom: 6px;
+}
+
+.version-history ul {
+  margin: 0;
+  padding-left: 16px;
+  list-style: disc;
+}
+.version-history li {
+  margin-bottom: 3px;
+  line-height: 1.4;
+}
+
+.powered-by {
+  text-transform: lowercase;
+}
+
+/* ---------------------------------------------------------------------
+   Mobile: die schwebende Karte mit fester Breite/viel Innenabstand ist ein
+   Desktop-Layout und macht auf dem Handy den ohnehin kleinen Bildschirm
+   nochmal kuenstlich kleiner. Ab hier randlos ueber die volle Breite,
+   dafuer grosszuegigere Touch-Ziele an den Bedienelementen.
+   --------------------------------------------------------------------- */
+@media (max-width: 520px) {
+  body {
+    padding: 0;
+    align-items: stretch;
+  }
+
+  /* Karte als Spalte ueber die komplette Bildschirmhoehe, nicht nur ein
+     kompakter Klumpen oben mit totem Platz darunter. dvh statt vh, damit
+     die Adressleiste mobiler Browser nicht mit reingerechnet wird. */
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    padding: 16px 14px 20px;
+  }
+
+  /* Wichtig: Huehnerstall-Bild (Tuer, LEDs, Pfeil) NICHT strecken - die LEDs
+     und Buttons haengen an fixen Positionen relativ zum Rahmen und wuerden
+     sich sonst vom Tor loesen. Bleibt bewusst in fester Groesse, die
+     uebrige Hoehe wird stattdessen durch groesseren Kopfbereich, mehr
+     Abstand zwischen den Blöcken und den Footer unten aufgefangen. */
+  .coop {
+    margin: 26px 0;
+  }
+
+  .status-hero {
+    margin-top: 22px;
+    padding: 18px 14px;
+  }
+
+  .logo {
+    width: 46px;
+    height: 46px;
+  }
+
+  .top h1 {
+    font-size: 1.5rem;
+  }
+
+  /* Footer bleibt unten am Bildschirmrand, statt direkt unter dem Status
+     mitten im Screen zu haengen */
+  .app-footer {
+    margin-top: auto;
+    padding-bottom: 4px;
+  }
+
+  .ctrl-btn-open,
+  .ctrl-btn-close {
+    height: 46px;
+    font-size: 1.2rem;
+  }
+
+  .ctrl-btn-stop {
+    height: 64px;
+  }
+
+  .control-cluster {
+    width: 56px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .field-grid input,
+  .switch-row {
+    font-size: 0.95rem;
+  }
+
+  .field-grid input {
+    padding: 11px 12px;
+  }
+}
+
+/* Sehr schmale Geraete (aeltere/kleine Handys): Zeitplan-/Motor-Felder
+   nebeneinander werden zu eng - dann lieber untereinander, voll nutzbar. */
+@media (max-width: 360px) {
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+  .field-grid label.span-2 {
+    grid-column: 1;
+  }
+}
+
+/* --- Betriebsmodus: Automatik / Manuell (Segment-Schalter) --- */
+.mode-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.mode-label {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fffdf8;
+}
+.mode-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.mode-btn:focus-visible,
+.btn:focus-visible,
+.ctrl-btn:focus-visible,
+.icon-btn:focus-visible {
+  outline: 3px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+/* --- Hinweis- und Stoerungsbanner --- */
+.banner {
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  margin-bottom: 14px;
+  line-height: 1.4;
+  border: 1px solid;
+}
+.banner[hidden] { display: none; }
+.banner p { margin: 0; }
+.banner .banner-sub { margin-top: 4px; font-size: 0.75rem; }
+.banner-fault {
+  background: #fbe4e1;
+  color: #8a2c24;
+  border-color: #eab8b1;
+}
+.banner-info {
+  background: #fdf3dc;
+  color: #6d4d12;
+  border-color: #efd9a4;
+}
+.btn-banner {
+  margin-top: 10px;
+  width: 100%;
+  background: var(--accent);
+}
+.banner-fault .btn-banner { background: var(--accent-stop); }
+.btn-banner[hidden] { display: none; }
+.hint-top { margin: 0 0 12px; }
+
+/* --- Diagnose & Protokoll --- */
+.diagnose {
+  margin-top: 16px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-2);
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+.diagnose summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--text);
+}
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.stat-grid div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 8px;
+}
+.stat-grid dt {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+.stat-grid dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.log-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.btn-small {
+  padding: 7px 10px;
+  font-size: 0.75rem;
+  background: var(--accent-close);
+}
+.log-meta {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+.log-scroll {
+  max-height: 320px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.log-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+.log-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  text-align: left;
+  font-weight: 600;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+}
+.log-table td {
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--surface-2);
+  vertical-align: top;
+}
+.log-table td:first-child { white-space: nowrap; color: var(--muted); }
+.log-table tr.log-warn td { background: #fdf3dc; }
+.log-table tr.log-error td { background: #fbe4e1; }
+
+@media (max-width: 360px) {
+  .stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .mode-label { display: none; }
+}
+
+/* Rueckmeldung zu Befehlen: unter der Stall-Zeile, damit sie das Bild nicht quetscht */
+.cmd-feedback {
+  margin: 0;
+  min-height: 1.2em;
+}
+.cmd-feedback:empty { min-height: 0; }
+
+/* Hinweis unter der Steuerung, solange Automatik aktiv ist (Auf/Zu gesperrt) */
+.auto-hint {
+  margin: 0 0 4px;
+  text-align: center;
+}
+.auto-hint[hidden] { display: none; }

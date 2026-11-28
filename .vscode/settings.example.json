@@ -1,0 +1,6 @@
+{
+    "idf.customExtraVars": {},
+    "idf.currentSetup": "<path-to>/esp-idf",
+    "idf.port": "<serial-port>",
+    "idf.flashType": "UART"
+}

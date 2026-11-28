@@ -1,0 +1,43 @@
+menu "Huehnerklappe (WLAN, Token)"
+
+    config HUEHNERKLAPPE_WIFI_SSID
+        string "WLAN-SSID (Heimnetz)"
+        default ""
+        help
+            HIER die SSID (Name) des Heim-WLANs eintragen, mit dem sich die
+            Klappe verbinden soll, z. B. "HuehnerklappeWLAN" oder wie euer
+            Router-WLAN eben heisst. Wird beim Bau NICHT im Quellcode
+            gespeichert, sondern nur in der lokalen sdkconfig (siehe
+            .gitignore, wird nicht committed).
+
+    config HUEHNERKLAPPE_WIFI_PASSWORD
+        string "WLAN-Passwort (Heimnetz)"
+        default ""
+        help
+            HIER das zugehoerige WLAN-Passwort eintragen. Genau wie die SSID
+            nur lokal in der sdkconfig, nicht im Quellcode/Git.
+
+    config HUEHNERKLAPPE_API_TOKEN
+        string "API-Token fuer Steuerung/Zeitplan (leer = kein Schutz)"
+        default ""
+        help
+            Wird von /command (Tuer steuern) und /config-POST (Einstellungen
+            speichern) im Header "X-Auth-Token" verlangt. Die Weboberflaeche
+            fragt es beim ersten Zugriff einmal ab und merkt es sich im
+            Browser - sie liefert es NICHT selbst aus. Haelt Mitnutzer des
+            Heim-WLANs ab, die das Token nicht kennen. Kein Schutz gegen
+            jemanden, der den Funkverkehr mitliest (kein HTTPS). Nur
+            Buchstaben und Ziffern verwenden, hoechstens 100 Zeichen.
+            Leer lassen = kein Token. Schutz vor Aufrufen aus fremden
+            Webseiten im Browser besteht auch ohne Token.
+
+    config HUEHNERKLAPPE_QEMU_TEST
+        bool "NUR FUER TESTS: Emulator-Build (QEMU, simulierte Klappe)"
+        default n
+        help
+            Niemals fuer die echte Klappe aktivieren! Baut die Firmware fuer
+            den ESP32-Emulator QEMU: Ethernet statt WLAN und eine simulierte
+            Klappe statt Endschalter/Motor. Wird von test/qemu/run_qemu_test.sh
+            ueber test/qemu/sdkconfig.qemu gesetzt.
+
+endmenu

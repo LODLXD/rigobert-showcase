@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rigobert</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='30' cy='40' rx='22' ry='16' fill='%23f0c34d'/%3E%3Ccircle cx='46' cy='22' r='11' fill='%23f0c34d'/%3E%3Cpath d='M55 20 L66 24 L55 28 Z' fill='%23e8763a'/%3E%3Cpath d='M40 10 Q44 4 48 10 Q46 14 42 13 Z' fill='%23c1443c'/%3E%3Cellipse cx='24' cy='42' rx='10' ry='7' fill='%23dba53a'/%3E%3Crect x='24' y='54' width='3' height='8' fill='%23e8763a'/%3E%3Crect x='34' y='54' width='3' height='8' fill='%23e8763a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <ellipse cx="30" cy="40" rx="22" ry="16" fill="#f0c34d"/>
+          <circle cx="46" cy="22" r="11" fill="#f0c34d"/>
+          <path d="M55 20 L66 24 L55 28 Z" fill="#e8763a"/>
+          <path d="M40 10 Q44 4 48 10 Q46 14 42 13 Z" fill="#c1443c"/>
+          <ellipse cx="24" cy="42" rx="10" ry="7" fill="#dba53a"/>
+          <rect x="24" y="54" width="3" height="8" fill="#e8763a"/>
+          <rect x="34" y="54" width="3" height="8" fill="#e8763a"/>
+        </svg>
+        <h1>Rigobert</h1>
+      </div>
+      <div class="top-right">
+        <span class="pill" id="pill">lädt…</span>
+        <button class="icon-btn" id="btnSettingsToggle" aria-label="Einstellungen" aria-expanded="false" title="Einstellungen">⚙</button>
+      </div>
+    </header>
+
+    <div class="settings-panel" id="settingsPanel" hidden>
+        <div class="settings-group">
+          <h3>Zeitplan</h3>
+
+          <p class="hint hint-top">
+            Ob die Klappe nach Zeitplan fährt, stellst du oben mit <strong>Automatik / Handbetrieb</strong> ein.
+          </p>
+
+          <div class="field-grid">
+            <label class="span-2">Standort
+              <input type="text" id="locationInput" list="cityList" placeholder="Stadt eingeben, z. B. Berlin" autocomplete="off">
+              <datalist id="cityList"></datalist>
+            </label>
+            <label>Öffnen-Versatz (Min. nach Sonnenaufgang)
+              <input type="number" step="1" id="openOffset" placeholder="0">
+            </label>
+            <label>Schließen-Versatz (Min. nach Sonnenuntergang)
+              <input type="number" step="1" id="closeOffset" placeholder="0">
+            </label>
+          </div>
+
+          <p class="hint">
+            Negative Versätze = früher als Sonnenauf-/untergang, positive = später.
+          </p>
+
+          <details class="manual-location">
+            <summary>Ort nicht dabei? Koordinaten manuell eingeben</summary>
+            <div class="field-grid">
+              <label>Breitengrad
+                <input type="number" step="0.0001" id="latitude" placeholder="z. B. 52.5200">
+              </label>
+              <label>Längengrad
+                <input type="number" step="0.0001" id="longitude" placeholder="z. B. 13.4050">
+              </label>
+            </div>
+            <p class="hint">Z. B. über Google Maps ablesen (Rechtsklick auf den Standort).</p>
+          </details>
+        </div>
+
+        <div class="settings-group">
+          <h3>Motor</h3>
+
+          <div class="field-grid">
+            <label>Reisegeschwindigkeit (Schritte/s)
+              <input type="number" step="10" min="20" max="1500" id="cruiseSps" placeholder="500">
+            </label>
+            <label>Beschleunigung (ms)
+              <input type="number" step="10" min="0" max="2000" id="rampMs" placeholder="50">
+            </label>
+            <label>Losbrech-Zeit (Sekunden)
+              <input type="number" step="0.5" min="0.5" max="30" id="breakaway" placeholder="3">
+            </label>
+            <label>Maximale Laufzeit (Sekunden)
+              <input type="number" step="1" min="5" max="600" id="maxRuntime" placeholder="60">
+            </label>
+          </div>
+
+          <p class="hint">
+            Die Klappe fährt sanft an und beschleunigt auf die Reisegeschwindigkeit. Wenn der Motor
+            rattert oder brummt: Reisegeschwindigkeit erhöhen (der laute Bereich liegt meist bei
+            100–250 Schritten/s). Kommt die Klappe nicht mehr durch oder der Motor stottert: wieder
+            senken oder länger beschleunigen.
+          </p>
+          <p class="hint" id="runtimeHint">
+            Zweistufiger Schutz – bei beiden stoppt der Motor sofort und die Klappe geht in den
+            Fehler-Modus:<br>
+            <strong>Losbrech-Zeit:</strong> Startet die Klappe an einem Endschalter, muss er in dieser
+            Zeit frei werden (sonst <em>E1 – Blockade an Startposition</em>, z. B. festgefroren).<br>
+            <strong>Maximale Laufzeit:</strong> In dieser Zeit muss der Ziel-Endschalter erreicht sein
+            (sonst <em>E2 – Zielposition nicht erreicht</em>, z. B. Klappe klemmt unterwegs). Etwa
+            1,5 × die normale Fahrzeit einstellen – beide Messwerte stehen unter „Diagnose“.
+          </p>
+
+          <label class="switch-row">
+            <span>Drehrichtung umkehren</span>
+            <input type="checkbox" id="invertDirection">
+          </label>
+
+          <p class="hint">
+            Falls Öffnen/Schließen vertauscht sind: hier umkehren, statt den Motor umzuklemmen.
+          </p>
+
+          <label class="switch-row">
+            <span>Sanft anhalten (Klappe bremst vor dem Endschalter)</span>
+            <input type="checkbox" id="softLanding">
+          </label>
+
+          <p class="hint" id="travelInfo">
+            Die Klappe misst die Strecke zwischen den Endschaltern selbst und bremst kurz vor dem
+            Ende ab. Das gibt weniger Anschlag-Geräusch. Die Strecke wird bei der ersten vollen
+            Fahrt gelernt.
+          </p>
+
+          <label class="switch-row">
+            <span>Motor nach der Fahrt bestromt lassen</span>
+            <input type="checkbox" id="keepEnergized">
+          </label>
+
+          <p class="hint">
+            Aus (Standard): Der Motor ist nach jeder Fahrt stromlos – spart Strom und hält den
+            Treiber kühl. <strong>Einschalten, wenn die Klappe ohne Strom herunterrutscht</strong>
+            (dann hält der Motor sie fest). Standby wirkt nur, wenn der EN-Pin des Treibers an
+            GPIO 21 statt an GND liegt.
+          </p>
+        </div>
+
+        <button class="btn btn-save" id="btnSaveSettings">Speichern</button>
+        <p class="save-feedback" id="saveFeedback"></p>
+    </div>
+
+    <div class="mode-row">
+      <span class="mode-label" id="modeLabel">Betriebsmodus</span>
+      <div class="mode-switch" role="group" aria-labelledby="modeLabel">
+        <button type="button" class="mode-btn" id="btnModeAuto" aria-pressed="false">Automatik</button>
+        <button type="button" class="mode-btn" id="btnModeManual" aria-pressed="false">Handbetrieb</button>
+      </div>
+    </div>
+
+    <div class="banner banner-fault" id="faultBanner" role="alert" hidden>
+      <p><strong id="faultTitle">Fehler</strong></p>
+      <p id="faultText">–</p>
+      <p class="banner-sub">Jede Motorbewegung ist gesperrt. Ursache prüfen, dann quittieren – danach ist die Klappe im Handbetrieb.</p>
+      <button type="button" class="btn btn-banner" id="btnAck">Fehler quittieren</button>
+    </div>
+
+    <div class="banner banner-info" id="infoBanner" hidden>
+      <p id="infoText">–</p>
+      <button type="button" class="btn btn-banner" id="btnHome" hidden>Referenzfahrt starten</button>
+    </div>
+
+    <section class="coop">
+      <div class="coop-visual">
+        <div class="coop-roof"></div>
+        <div class="coop-wall">
+          <span class="switch-led switch-led-open" id="dotOpen" title="Endschalter oben (offen)"></span>
+
+          <div class="frame" id="frame">
+            <div class="opening">
+              <div class="hen" id="hen">
+                <div class="hen-body"></div>
+                <div class="hen-head"></div>
+                <div class="hen-beak"></div>
+                <div class="hen-comb"></div>
+                <div class="hen-wing"></div>
+                <div class="hen-leg hen-leg-l"></div>
+                <div class="hen-leg hen-leg-r"></div>
+              </div>
+            </div>
+            <div class="door" id="door">
+              <div class="door-plank"></div>
+              <div class="door-plank"></div>
+              <div class="door-plank"></div>
+              <div class="door-handle"></div>
+            </div>
+            <div class="rail rail-left"></div>
+            <div class="rail rail-right"></div>
+          </div>
+
+          <span class="switch-led switch-led-closed" id="dotClosed" title="Endschalter unten (geschlossen)"></span>
+
+          <div class="arrow-track" id="arrowTrack">
+            <div class="arrow" id="arrow"></div>
+          </div>
+        </div>
+        <div class="ground"></div>
+      </div>
+
+      <div class="control-cluster">
+        <button class="ctrl-btn ctrl-btn-open" id="btnOpen" aria-label="Öffnen" title="Öffnen">▲</button>
+        <button class="ctrl-btn ctrl-btn-stop" id="btnStop" aria-label="Stop – Bewegung sofort anhalten" title="Stop">STOP</button>
+        <button class="ctrl-btn ctrl-btn-close" id="btnClose" aria-label="Schließen" title="Schließen">▼</button>
+      </div>
+    </section>
+    <p class="hint auto-hint" id="autoHint" hidden>
+      Automatik: Die Klappe fährt nach Zeitplan, Auf/Zu per Hand ist gesperrt. Zum Fahren auf
+      Handbetrieb umschalten – STOP schaltet ebenfalls auf Handbetrieb.
+    </p>
+    <p class="save-feedback cmd-feedback" id="cmdFeedback" role="status" aria-live="polite"></p>
+
+    <section class="status-hero">
+      <span class="status-headline" id="statusHeadline">–</span>
+      <span class="status-sub" id="statusSub">–</span>
+    </section>
+
+    <details class="diagnose" id="diagnose">
+      <summary>Diagnose &amp; Protokoll</summary>
+      <dl class="stat-grid">
+        <div><dt>Öffnungen</dt><dd id="statOpens">–</dd></div>
+        <div><dt>Schließungen</dt><dd id="statCloses">–</dd></div>
+        <div><dt>Schritte gesamt</dt><dd id="statSteps">–</dd></div>
+        <div><dt>Letzte Fahrt</dt><dd id="statLastMove">–</dd></div>
+        <div><dt>Gelernte Strecke</dt><dd id="statTravel">–</dd></div>
+        <div><dt>Letzte Losbrechzeit</dt><dd id="statBreakaway">–</dd></div>
+        <div><dt>System-LED</dt><dd id="statLed">–</dd></div>
+        <div><dt>Läuft seit</dt><dd id="statUptime">–</dd></div>
+      </dl>
+      <div class="log-actions">
+        <button type="button" class="btn btn-small" id="btnLogRefresh">Aktualisieren</button>
+        <button type="button" class="btn btn-small" id="btnLogCsv">Als CSV speichern</button>
+        <span class="log-meta" id="logMeta"></span>
+      </div>
+      <div class="log-scroll">
+        <table class="log-table">
+          <thead><tr><th>Zeit</th><th>Ereignis</th><th>Details</th></tr></thead>
+          <tbody id="logBody"><tr><td colspan="3">Wird beim Öffnen geladen…</td></tr></tbody>
+        </table>
+      </div>
+    </details>
+
+    <footer class="app-footer">
+      <details class="version-history">
+        <summary id="versionSummary">Version …</summary>
+        <ul id="versionList"></ul>
+      </details>
+      <span class="powered-by">powered by bola cat industry</span>
+    </footer>
+  </main>
+
+  <script src="/script.js"></script>
+</body>
+</html>

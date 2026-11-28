@@ -1,0 +1,8 @@
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+CONFIG_LWIP_LOCAL_HOSTNAME="huehnerklappe"
+CONFIG_FREERTOS_HZ=1000
+# Code auf Groesse optimieren (statt -Og/Debug)
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+# Eigene Partitionstabelle mit Bereich fuer das Diagnose-Protokoll (siehe partitions.csv)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
